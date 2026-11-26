@@ -12,7 +12,7 @@ with games as (
 )
 select game.id, game.name, game.cover_image_id, game.first_release_date,
     coalesce(
-        jsonb_agg(jsonb_build_object('id', platform.id, 'name', platform.name) order by platform.name, platform.id)
+        jsonb_agg(jsonb_build_object('id', platform.id, 'name', platform.name, 'abbreviation', platform.abbreviation) order by platform.name, platform.id)
             filter (where platform.id is not null),
         '[]'::jsonb
     )::jsonb as platforms,

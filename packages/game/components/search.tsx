@@ -54,29 +54,27 @@ export function Search() {
 
       <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6 gap-4">
         {data?.results.map((game) => (
-          <div key={game.id} class="card bg-base-200 shadow-md h-full">
+          <div key={game.id} class="card image-full aspect-3/4 shadow-md">
             {game.cover ? (
               <figure>
-                <img src={game.cover} alt="poster" />
+                <img src={game.cover} alt="" />
               </figure>
             ) : null}
 
-            <div class="card-body p-4">
-              <h2 class="card-title text-base">{game.name}</h2>
-
+            <div class="card-body p-2">
               {game.platforms.length > 0 ? (
-                <p class="text-xs">{game.platforms.map((v) => v.name).join(" / ")}</p>
+                <div class="flex flex-wrap gap-2">
+                  {game.platforms.length > 0
+                    ? game.platforms.map((v) => (
+                        <div class="badge badge-sm">{v.abbreviation || v.name}</div>
+                      ))
+                    : null}
+                </div>
               ) : null}
 
-              {game.releaseDate ? (
-                <p class="text-base-content/50">
-                  {new Date(game.releaseDate).toLocaleDateString(navigator.languages, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </p>
-              ) : null}
+              <div class="mt-auto flex justify-between items-end">
+                <h2 class="font-semibold text-base">{game.name}</h2>
+              </div>
             </div>
           </div>
         ))}
