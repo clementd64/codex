@@ -1,8 +1,7 @@
-import { useCallback, useContext, useState } from "preact/hooks";
+import { useCallback, useState } from "preact/hooks";
 import { authorize, login } from "design-system/lib/auth";
-import { useAsync } from "design-system/lib/hook";
+import { useAsync, useAuth } from "design-system/lib/hook";
 import { Redirect, useLocation } from "design-system/components/router";
-import { Auth } from "design-system/components/authprovider";
 
 export function Login() {
   const url = useLocation();
@@ -41,7 +40,7 @@ export function Login() {
 
 export function Callback() {
   const url = useLocation();
-  const [_, setCredentials] = useContext(Auth);
+  const [_, setCredentials] = useAuth();
 
   const { loading, error } = useAsync(async (signal) => {
     if (!url.searchParams.has("code") || !url.searchParams.has("state")) {

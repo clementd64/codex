@@ -1,4 +1,5 @@
-import { useEffect, useState } from "preact/hooks";
+import { useContext, useEffect, useState } from "preact/hooks";
+import { Auth } from "design-system/components/authprovider";
 
 type AsyncState<T> = {
   loading: boolean;
@@ -41,4 +42,8 @@ export function useAsync<T>(
   }, deps);
 
   return state;
+}
+
+export function useAuth() {
+  return useContext(Auth);
 }

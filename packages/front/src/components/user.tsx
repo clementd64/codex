@@ -1,10 +1,11 @@
-import { Auth } from "design-system/components/authprovider";
 import { goto } from "design-system/components/router";
 import { clearRefreshToken } from "design-system/lib/auth";
-import { useCallback, useContext } from "preact/hooks";
+import { useAuth } from "design-system/lib/hook";
+import { useCallback } from "preact/hooks";
+import { Settings as TVShowSettings } from "tvshow/components/settings";
 
 export function User() {
-  const [credentials, setCredentials] = useContext(Auth);
+  const [, setCredentials] = useAuth();
 
   const handleLogout = useCallback(async () => {
     clearRefreshToken();
@@ -12,24 +13,11 @@ export function User() {
     goto("/login", true);
   }, []);
 
-  const tvShowIcalUrl = new URL(
-    `/ical/tvshow/${credentials.userId}`,
-    window.location.origin,
-  ).toString();
-
   return (
     <>
       <fieldset class="fieldset border-base-content/40 rounded-box border p-4">
         <legend class="fieldset-legend">TV Show</legend>
-        <div class="join w-full">
-          <input class="input input-bordered join-item" value={tvShowIcalUrl} readonly />
-          <button
-            class="btn join-item"
-            onClick={() => navigator.clipboard.writeText(tvShowIcalUrl)}
-          >
-            Copy
-          </button>
-        </div>
+        <TVShowSettings />
       </fieldset>
 
       <div class="h-4"></div>

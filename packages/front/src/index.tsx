@@ -23,8 +23,8 @@ const menu = [
   {
     name: "User",
     icon: "icon-[mdi--user]",
-    path: "/user",
-    pattern: new URLPattern({ pathname: "/user" }),
+    path: "/me",
+    pattern: new URLPattern({ pathname: "/me" }),
     bottom: true,
   },
 ];
@@ -39,7 +39,7 @@ const routes = [
     component: LayoutMixin(Game, menu),
   },
   {
-    pattern: new URLPattern({ pathname: "/user" }),
+    pattern: new URLPattern({ pathname: "/me" }),
     component: LayoutMixin(User, menu),
   },
   {

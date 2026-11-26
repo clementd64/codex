@@ -1,14 +1,14 @@
 import { type DescService } from "@bufbuild/protobuf";
 import { type Client } from "@connectrpc/connect";
-import { useContext, useMemo, useRef } from "preact/hooks";
+import { useMemo, useRef } from "preact/hooks";
 import { createClient } from "proto";
 
-import { Auth } from "design-system/components/authprovider";
 import { clearRefreshToken, isTokenValid, refresh } from "design-system/lib/auth";
 import { goto } from "design-system/components/router";
+import { useAuth } from "./hook";
 
 export function useClient<T extends DescService>(service: T): Client<T> {
-  const [credentials, setCredentials] = useContext(Auth);
+  const [credentials, setCredentials] = useAuth();
   const current = useRef(credentials);
   current.current = credentials;
 
