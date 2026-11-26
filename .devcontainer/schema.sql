@@ -47,6 +47,7 @@ create schema igdb;
 
 create table igdb.platform (
     id bigint primary key,
+    updated_at timestamptz not null,
     name varchar not null,
     abbreviation varchar not null,
     logo_image_id varchar,
@@ -55,12 +56,14 @@ create table igdb.platform (
 
 create table igdb.franchise (
     id bigint primary key,
+    updated_at timestamptz not null,
     name varchar not null,
     synced_at timestamptz not null default now()
 );
 
 create table igdb.company (
     id bigint primary key,
+    updated_at timestamptz not null,
     name varchar not null,
     country integer,
     synced_at timestamptz not null default now()
@@ -68,6 +71,7 @@ create table igdb.company (
 
 create table igdb.game (
     id bigint primary key,
+    updated_at timestamptz not null,
     name varchar not null,
     summary text,
     first_release_date timestamptz,

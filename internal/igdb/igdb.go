@@ -12,44 +12,63 @@ import (
 	igdbquery "github.com/clementd64/codex/internal/igdb/query"
 )
 
-func Fetch(ctx context.Context, app *app.App) error {
+type FetchOptions struct {
+	Force bool
+}
+
+func Fetch(ctx context.Context, app *app.App, options FetchOptions) error {
 	client := NewIGDBClient(ctx, app.IGDBClientId, app.IGDBClientSecret)
-	queries := igdbquery.New(app.DB)
-
-	count, err := client.FetchPlatforms(ctx, queries)
-	if err != nil {
-		return err
+	steps := []struct {
+		name         string
+		maxUpdatedAt func(*igdbquery.Queries, context.Context) (int64, error)
+		fetch        func(context.Context, *igdbquery.Queries, int64) (int, error)
+	}{
+		{"platform", (*igdbquery.Queries).MaxPlatformUpdatedAt, client.FetchPlatforms},
+		{"company", (*igdbquery.Queries).MaxCompanyUpdatedAt, client.FetchCompanies},
+		{"franchise", (*igdbquery.Queries).MaxFranchiseUpdatedAt, client.FetchFranchises},
+		{"game", (*igdbquery.Queries).MaxGameUpdatedAt, client.FetchGames},
 	}
-	slog.Info("Stored platforms", "count", count, "table", "igdb.platform")
+	for _, step := range steps {
+		err := func() error {
+			tx, err := app.DB.BeginTx(ctx, nil)
+			if err != nil {
+				return err
+			}
+			defer tx.Rollback()
+			queries := igdbquery.New(tx)
+			var updatedAfter int64
+			if !options.Force {
+				updatedAfter, err = step.maxUpdatedAt(queries, ctx)
+				if err != nil {
+					return err
+				}
+			}
 
-	count, err = client.FetchCompanies(ctx, queries)
-	if err != nil {
-		return fmt.Errorf("dump companies (%d stored): %w", count, err)
+			count, err := step.fetch(ctx, queries, updatedAfter)
+			if err != nil {
+				return err
+			}
+			if err := tx.Commit(); err != nil {
+				return err
+			}
+			slog.InfoContext(ctx, "Stored IGDB records", "count", count, "table", "igdb."+step.name)
+			return nil
+		}()
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", step.name, err)
+		}
 	}
-	slog.Info("Stored companies", "count", count, "table", "igdb.company")
-
-	count, err = client.FetchFranchises(ctx, queries)
-	if err != nil {
-		return fmt.Errorf("dump franchises (%d stored): %w", count, err)
-	}
-	slog.Info("Stored franchises", "count", count, "table", "igdb.franchise")
-
-	count, err = client.FetchGames(ctx, queries)
-	if err != nil {
-		return fmt.Errorf("dump games (%d stored): %w", count, err)
-	}
-	slog.Info("Stored games", "count", count, "table", "igdb.game")
-
 	return nil
 }
 
-func (c *Client) FetchPlatforms(ctx context.Context, queries *igdbquery.Queries) (int, error) {
-	return c.FetchAll(ctx, "platforms", "name,abbreviation,platform_logo.image_id,versions.name,versions.platform_logo.image_id", "", func(page []Platform) (int, error) {
+func (c *Client) FetchPlatforms(ctx context.Context, queries *igdbquery.Queries, updatedAfter int64) (int, error) {
+	return c.FetchAll(ctx, "platforms", "updated_at,name,abbreviation,platform_logo.image_id,versions.name,versions.platform_logo.image_id", "", updatedAfter, func(page []Platform) (int, error) {
 		batch := igdbquery.UpsertPlatformsParams{
-			Ids: make([]int64, len(page)), Names: make([]string, len(page)),
+			Ids: make([]int64, len(page)), UpdatedAts: make([]int64, len(page)), Names: make([]string, len(page)),
 			Abbreviations: make([]string, len(page)), LogoImageIds: make([]string, len(page)),
 		}
 		for i, platform := range page {
+			batch.UpdatedAts[i] = platform.UpdatedAt
 			batch.Ids[i], batch.Names[i], batch.Abbreviations[i] = platform.ID, platform.Name, platform.Abbreviation
 			if logo := platform.preferredLogo(); logo != nil {
 				batch.LogoImageIds[i] = logo.ImageID
@@ -59,22 +78,24 @@ func (c *Client) FetchPlatforms(ctx context.Context, queries *igdbquery.Queries)
 	})
 }
 
-func (c *Client) FetchFranchises(ctx context.Context, queries *igdbquery.Queries) (int, error) {
-	return c.FetchAll(ctx, "franchises", "name", "", func(page []Franchise) (int, error) {
-		batch := igdbquery.UpsertFranchisesParams{Ids: make([]int64, len(page)), Names: make([]string, len(page))}
+func (c *Client) FetchFranchises(ctx context.Context, queries *igdbquery.Queries, updatedAfter int64) (int, error) {
+	return c.FetchAll(ctx, "franchises", "updated_at,name", "", updatedAfter, func(page []Franchise) (int, error) {
+		batch := igdbquery.UpsertFranchisesParams{Ids: make([]int64, len(page)), UpdatedAts: make([]int64, len(page)), Names: make([]string, len(page))}
 		for i, franchise := range page {
+			batch.UpdatedAts[i] = franchise.UpdatedAt
 			batch.Ids[i], batch.Names[i] = franchise.ID, franchise.Name
 		}
 		return len(page), queries.UpsertFranchises(ctx, batch)
 	})
 }
 
-func (c *Client) FetchCompanies(ctx context.Context, queries *igdbquery.Queries) (int, error) {
-	return c.FetchAll(ctx, "companies", "name,country", "", func(page []Company) (int, error) {
+func (c *Client) FetchCompanies(ctx context.Context, queries *igdbquery.Queries, updatedAfter int64) (int, error) {
+	return c.FetchAll(ctx, "companies", "updated_at,name,country", "", updatedAfter, func(page []Company) (int, error) {
 		batch := igdbquery.UpsertCompaniesParams{
-			Ids: make([]int64, len(page)), Names: make([]string, len(page)), Countries: make([]int32, len(page)),
+			Ids: make([]int64, len(page)), UpdatedAts: make([]int64, len(page)), Names: make([]string, len(page)), Countries: make([]int32, len(page)),
 		}
 		for i, company := range page {
+			batch.UpdatedAts[i] = company.UpdatedAt
 			batch.Ids[i], batch.Names[i], batch.Countries[i] = company.ID, company.Name, company.Country
 		}
 		return len(page), queries.UpsertCompanies(ctx, batch)
@@ -105,9 +126,9 @@ type gameLocalizationRow struct {
 	CoverImageID string `json:"cover_image_id"`
 }
 
-func (c *Client) FetchGames(ctx context.Context, queries *igdbquery.Queries) (int, error) {
-	const fields = "name,summary,first_release_date,cover.image_id,game_localizations.name,game_localizations.region.identifier,game_localizations.cover.image_id,keywords.name,platforms,franchise,franchises,game_type.type,game_status.status,parent_game,dlcs,expansions,standalone_expansions,remakes,remasters,ports,expanded_games,involved_companies.company,involved_companies.developer,involved_companies.publisher"
-	return c.FetchAll(ctx, "games", fields, "game_type = (0,1,2,3,4,6,7,8,9,10,11,13,14) & version_parent = null", func(page []Game) (int, error) {
+func (c *Client) FetchGames(ctx context.Context, queries *igdbquery.Queries, updatedAfter int64) (int, error) {
+	const fields = "updated_at,name,summary,first_release_date,cover.image_id,game_localizations.name,game_localizations.region.identifier,game_localizations.cover.image_id,keywords.name,platforms,franchise,franchises,game_type.type,game_status.status,parent_game,dlcs,expansions,standalone_expansions,remakes,remasters,ports,expanded_games,involved_companies.company,involved_companies.developer,involved_companies.publisher"
+	return c.FetchAll(ctx, "games", fields, "game_type = (0,1,2,3,4,6,7,8,9,10,11,13,14) & version_parent = null", updatedAfter, func(page []Game) (int, error) {
 		rows := make([]gameRow, 0, len(page))
 		for _, game := range page {
 			if game.Type == nil || !officialGameType(game.Type.ID) || slices.ContainsFunc(game.Keywords, func(keyword Keyword) bool {

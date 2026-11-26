@@ -12,55 +12,108 @@ import (
 	"github.com/lib/pq"
 )
 
+const maxCompanyUpdatedAt = `-- name: MaxCompanyUpdatedAt :one
+select coalesce(extract(epoch from max(updated_at)), 0)::bigint from igdb.company
+`
+
+func (q *Queries) MaxCompanyUpdatedAt(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, maxCompanyUpdatedAt)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const maxFranchiseUpdatedAt = `-- name: MaxFranchiseUpdatedAt :one
+select coalesce(extract(epoch from max(updated_at)), 0)::bigint from igdb.franchise
+`
+
+func (q *Queries) MaxFranchiseUpdatedAt(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, maxFranchiseUpdatedAt)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const maxGameUpdatedAt = `-- name: MaxGameUpdatedAt :one
+select coalesce(extract(epoch from max(updated_at)), 0)::bigint from igdb.game
+`
+
+func (q *Queries) MaxGameUpdatedAt(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, maxGameUpdatedAt)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
+const maxPlatformUpdatedAt = `-- name: MaxPlatformUpdatedAt :one
+select coalesce(extract(epoch from max(updated_at)), 0)::bigint from igdb.platform
+`
+
+func (q *Queries) MaxPlatformUpdatedAt(ctx context.Context) (int64, error) {
+	row := q.db.QueryRowContext(ctx, maxPlatformUpdatedAt)
+	var column_1 int64
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const upsertCompanies = `-- name: UpsertCompanies :exec
-insert into igdb.company (id, name, country)
-select id, name, nullif(country, 0)
+insert into igdb.company (id, updated_at, name, country)
+select id, to_timestamp(updated_at), name, nullif(country, 0)
 from rows from (
-    unnest($1::bigint[]), unnest($2::text[]), unnest($3::int[])
-) as batch(id, name, country)
+    unnest($1::bigint[]), unnest($2::bigint[]), unnest($3::text[]), unnest($4::int[])
+) as batch(id, updated_at, name, country)
 on conflict (id) do update set
+    updated_at = excluded.updated_at,
     name = excluded.name,
     country = excluded.country,
     synced_at = now()
 `
 
 type UpsertCompaniesParams struct {
-	Ids       []int64
-	Names     []string
-	Countries []int32
+	Ids        []int64
+	UpdatedAts []int64
+	Names      []string
+	Countries  []int32
 }
 
 func (q *Queries) UpsertCompanies(ctx context.Context, arg UpsertCompaniesParams) error {
-	_, err := q.db.ExecContext(ctx, upsertCompanies, pq.Array(arg.Ids), pq.Array(arg.Names), pq.Array(arg.Countries))
+	_, err := q.db.ExecContext(ctx, upsertCompanies,
+		pq.Array(arg.Ids),
+		pq.Array(arg.UpdatedAts),
+		pq.Array(arg.Names),
+		pq.Array(arg.Countries),
+	)
 	return err
 }
 
 const upsertFranchises = `-- name: UpsertFranchises :exec
-insert into igdb.franchise (id, name)
-select id, name
-from rows from (unnest($1::bigint[]), unnest($2::text[])) as batch(id, name)
+insert into igdb.franchise (id, updated_at, name)
+select id, to_timestamp(updated_at), name
+from rows from (unnest($1::bigint[]), unnest($2::bigint[]), unnest($3::text[])) as batch(id, updated_at, name)
 on conflict (id) do update set
+    updated_at = excluded.updated_at,
     name = excluded.name,
     synced_at = now()
 `
 
 type UpsertFranchisesParams struct {
-	Ids   []int64
-	Names []string
+	Ids        []int64
+	UpdatedAts []int64
+	Names      []string
 }
 
 func (q *Queries) UpsertFranchises(ctx context.Context, arg UpsertFranchisesParams) error {
-	_, err := q.db.ExecContext(ctx, upsertFranchises, pq.Array(arg.Ids), pq.Array(arg.Names))
+	_, err := q.db.ExecContext(ctx, upsertFranchises, pq.Array(arg.Ids), pq.Array(arg.UpdatedAts), pq.Array(arg.Names))
 	return err
 }
 
 const upsertGames = `-- name: UpsertGames :exec
 insert into igdb.game (
-    id, name, summary, first_release_date, cover_image_id,
+    id, updated_at, name, summary, first_release_date, cover_image_id,
     platform_ids, main_franchise_id, franchise_ids, type, status,
     parent_game_id, related_game_ids, developer_ids, publisher_ids, localizations
 )
-select id, name, nullif(summary, ''), to_timestamp(nullif(first_release_date, 0)), nullif(cover_image_id, ''),
+select id, to_timestamp(updated_at), name, nullif(summary, ''), to_timestamp(nullif(first_release_date, 0)), nullif(cover_image_id, ''),
        coalesce(platform_ids, '{}'::bigint[]), nullif(main_franchise_id, 0),
        coalesce(franchise_ids, '{}'::bigint[]), type, nullif(status, ''),
        nullif(parent_game_id, 0),
@@ -68,12 +121,13 @@ select id, name, nullif(summary, ''), to_timestamp(nullif(first_release_date, 0)
        coalesce(developer_ids, '{}'::bigint[]), coalesce(publisher_ids, '{}'::bigint[]),
        coalesce(nullif(localizations, 'null'::jsonb), '{}'::jsonb)
 from jsonb_to_recordset($1::jsonb) as batch(
-    id bigint, name text, summary text, first_release_date bigint, cover_image_id text,
+    id bigint, updated_at bigint, name text, summary text, first_release_date bigint, cover_image_id text,
     platform_ids bigint[], main_franchise_id bigint, franchise_ids bigint[], type text, status text,
     parent_game_id bigint, related_game_ids bigint[],
     developer_ids bigint[], publisher_ids bigint[], localizations jsonb
 )
 on conflict (id) do update set
+    updated_at = excluded.updated_at,
     name = excluded.name,
     first_release_date = excluded.first_release_date,
     cover_image_id = excluded.cover_image_id,
@@ -97,15 +151,17 @@ func (q *Queries) UpsertGames(ctx context.Context, games json.RawMessage) error 
 }
 
 const upsertPlatforms = `-- name: UpsertPlatforms :exec
-insert into igdb.platform (id, name, abbreviation, logo_image_id)
-select id, name, abbreviation, nullif(logo_image_id, '')
+insert into igdb.platform (id, updated_at, name, abbreviation, logo_image_id)
+select id, to_timestamp(updated_at), name, abbreviation, nullif(logo_image_id, '')
 from rows from (
     unnest($1::bigint[]),
-    unnest($2::text[]),
+    unnest($2::bigint[]),
     unnest($3::text[]),
-    unnest($4::text[])
-) as batch(id, name, abbreviation, logo_image_id)
+    unnest($4::text[]),
+    unnest($5::text[])
+) as batch(id, updated_at, name, abbreviation, logo_image_id)
 on conflict (id) do update set
+    updated_at = excluded.updated_at,
     name = excluded.name,
     abbreviation = excluded.abbreviation,
     logo_image_id = excluded.logo_image_id,
@@ -114,6 +170,7 @@ on conflict (id) do update set
 
 type UpsertPlatformsParams struct {
 	Ids           []int64
+	UpdatedAts    []int64
 	Names         []string
 	Abbreviations []string
 	LogoImageIds  []string
@@ -122,6 +179,7 @@ type UpsertPlatformsParams struct {
 func (q *Queries) UpsertPlatforms(ctx context.Context, arg UpsertPlatformsParams) error {
 	_, err := q.db.ExecContext(ctx, upsertPlatforms,
 		pq.Array(arg.Ids),
+		pq.Array(arg.UpdatedAts),
 		pq.Array(arg.Names),
 		pq.Array(arg.Abbreviations),
 		pq.Array(arg.LogoImageIds),

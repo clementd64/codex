@@ -84,12 +84,15 @@ func (c *Client) Fetch[T any](ctx context.Context, endpoint, query string) ([]T,
 	}
 }
 
-func (c *Client) FetchAll[T Model](ctx context.Context, endpoint, fields, filter string, insert func([]T) (int, error)) (int, error) {
+func (c *Client) FetchAll[T Model](ctx context.Context, endpoint, fields, filter string, updatedAfter int64, insert func([]T) (int, error)) (int, error) {
 	const pageSize = 500
 	stored := 0
 	var lastID int64
 	for {
 		where := fmt.Sprintf("id > %d & name != null & name != \"\"", lastID)
+		if updatedAfter > 0 {
+			where += fmt.Sprintf(" & updated_at > %d", updatedAfter)
+		}
 		if filter != "" {
 			where += " & " + filter
 		}

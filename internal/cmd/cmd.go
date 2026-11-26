@@ -40,6 +40,10 @@ func Run(ctx context.Context, args []string) error {
 						return err
 					}
 
+					if err := igdb.Fetch(ctx, app, igdb.FetchOptions{}); err != nil {
+						return err
+					}
+
 					return nil
 				},
 			},
@@ -74,13 +78,19 @@ func Run(ctx context.Context, args []string) error {
 					},
 					{
 						Name: "games",
+						Flags: []cli.Flag{
+							&cli.BoolFlag{
+								Name:  "force",
+								Usage: "Refresh all IGDB records regardless of updated_at",
+							},
+						},
 						Action: func(ctx context.Context, c *cli.Command) error {
 							app, err := app.New()
 							if err != nil {
 								return err
 							}
 							defer app.DB.Close()
-							return igdb.Fetch(ctx, app)
+							return igdb.Fetch(ctx, app, igdb.FetchOptions{Force: c.Bool("force")})
 						},
 					},
 				},

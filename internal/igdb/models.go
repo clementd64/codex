@@ -7,7 +7,8 @@ type Model interface {
 }
 
 type Record struct {
-	ID int64 `json:"id"`
+	ID        int64 `json:"id"`
+	UpdatedAt int64 `json:"updated_at,omitempty"`
 }
 
 func (r Record) GetID() int64 {
@@ -56,26 +57,26 @@ func (c *Client) Franchises(ctx context.Context, query string) ([]Franchise, err
 
 type Game struct {
 	Record
-	Summary              string            `json:"summary"`
-	Name                 string            `json:"name"`
-	FirstReleaseDate     int64             `json:"first_release_date"`
-	Cover                *GameCover        `json:"cover,omitempty"`
+	Summary              string             `json:"summary"`
+	Name                 string             `json:"name"`
+	FirstReleaseDate     int64              `json:"first_release_date"`
+	Cover                *GameCover         `json:"cover,omitempty"`
 	Localizations        []GameLocalization `json:"game_localizations"`
-	Keywords             []Keyword         `json:"keywords"`
-	Platforms            []int64           `json:"platforms"`
-	Franchise            int64             `json:"franchise"`
-	Franchises           []int64           `json:"franchises"`
-	Type                 *GameType         `json:"game_type"`
-	Status               *GameStatus       `json:"game_status"`
-	ParentGame           int64             `json:"parent_game"`
-	DLCs                 []int64           `json:"dlcs"`
-	Expansions           []int64           `json:"expansions"`
-	StandaloneExpansions []int64           `json:"standalone_expansions"`
-	Remakes              []int64           `json:"remakes"`
-	Remasters            []int64           `json:"remasters"`
-	Ports                []int64           `json:"ports"`
-	ExpandedGames        []int64           `json:"expanded_games"`
-	InvolvedCompanies    []InvolvedCompany `json:"involved_companies"`
+	Keywords             []Keyword          `json:"keywords"`
+	Platforms            []int64            `json:"platforms"`
+	Franchise            int64              `json:"franchise"`
+	Franchises           []int64            `json:"franchises"`
+	Type                 *GameType          `json:"game_type"`
+	Status               *GameStatus        `json:"game_status"`
+	ParentGame           int64              `json:"parent_game"`
+	DLCs                 []int64            `json:"dlcs"`
+	Expansions           []int64            `json:"expansions"`
+	StandaloneExpansions []int64            `json:"standalone_expansions"`
+	Remakes              []int64            `json:"remakes"`
+	Remasters            []int64            `json:"remasters"`
+	Ports                []int64            `json:"ports"`
+	ExpandedGames        []int64            `json:"expanded_games"`
+	InvolvedCompanies    []InvolvedCompany  `json:"involved_companies"`
 }
 
 type GameStatus struct {

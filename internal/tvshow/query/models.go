@@ -20,20 +20,23 @@ type AuthUser struct {
 }
 
 type IgdbCompany struct {
-	ID       int64
-	Name     string
-	Country  sql.NullInt32
-	SyncedAt time.Time
+	ID        int64
+	UpdatedAt time.Time
+	Name      string
+	Country   sql.NullInt32
+	SyncedAt  time.Time
 }
 
 type IgdbFranchise struct {
-	ID       int64
-	Name     string
-	SyncedAt time.Time
+	ID        int64
+	UpdatedAt time.Time
+	Name      string
+	SyncedAt  time.Time
 }
 
 type IgdbGame struct {
 	ID               int64
+	UpdatedAt        time.Time
 	Name             string
 	Summary          sql.NullString
 	FirstReleaseDate sql.NullTime
@@ -54,6 +57,7 @@ type IgdbGame struct {
 
 type IgdbMainGame struct {
 	ID               int64
+	UpdatedAt        time.Time
 	Name             string
 	Summary          sql.NullString
 	FirstReleaseDate sql.NullTime
@@ -74,6 +78,7 @@ type IgdbMainGame struct {
 
 type IgdbPlatform struct {
 	ID           int64
+	UpdatedAt    time.Time
 	Name         string
 	Abbreviation string
 	LogoImageID  sql.NullString
