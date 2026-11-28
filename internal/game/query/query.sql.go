@@ -84,16 +84,25 @@ func (q *Queries) ListPlatform(ctx context.Context, userID uuid.UUID) ([]ListPla
 }
 
 const searchGame = `-- name: SearchGame :many
-with games as (
+with user_platforms as (
+    select array(
+        select platform_id from game.user_platform where user_id = $1
+    ) as platform_ids
+), games as (
     select game.id, game.name,
         coalesce(nullif(game.localizations->'EU'->>'cover_image_id', ''), game.cover_image_id, '')::text as cover_image_id,
         game.publisher_ids, game.developer_ids, game.platform_ids, game.first_release_date,
-        word_similarity($1::text, game.search_names) as similarity,
-        ceil(count(*) over ()::numeric / $2)::bigint as total_pages
+        word_similarity($2::text, game.search_names) as similarity,
+        ceil(count(*) over ()::numeric / $3)::bigint as total_pages
     from igdb.main_game as game
-    where $1::text <% game.search_names
+    cross join user_platforms
+    where $2::text <% game.search_names
+        and (
+            cardinality(user_platforms.platform_ids) = 0
+            or game.platform_ids && user_platforms.platform_ids
+        )
     order by similarity desc, game.name, game.id
-    limit $2 offset $3
+    limit $3 offset $4
 )
 select game.id, game.name, game.cover_image_id, game.first_release_date,
     (array_agg(coalesce(nullif(platform.abbreviation, ''), platform.name)) filter (where platform.id is not null))::text[] as platforms,
@@ -105,6 +114,7 @@ order by game.similarity desc, game.name, game.id
 `
 
 type SearchGameParams struct {
+	UserID uuid.UUID
 	Query  string
 	Limit  int32
 	Offset int32
@@ -120,7 +130,12 @@ type SearchGameRow struct {
 }
 
 func (q *Queries) SearchGame(ctx context.Context, arg SearchGameParams) ([]SearchGameRow, error) {
-	rows, err := q.db.QueryContext(ctx, searchGame, arg.Query, arg.Limit, arg.Offset)
+	rows, err := q.db.QueryContext(ctx, searchGame,
+		arg.UserID,
+		arg.Query,
+		arg.Limit,
+		arg.Offset,
+	)
 	if err != nil {
 		return nil, err
 	}

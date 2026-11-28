@@ -1,12 +1,21 @@
 -- name: SearchGame :many
-with games as (
+with user_platforms as (
+    select array(
+        select platform_id from game.user_platform where user_id = @user_id
+    ) as platform_ids
+), games as (
     select game.id, game.name,
         coalesce(nullif(game.localizations->'EU'->>'cover_image_id', ''), game.cover_image_id, '')::text as cover_image_id,
         game.publisher_ids, game.developer_ids, game.platform_ids, game.first_release_date,
         word_similarity(@query::text, game.search_names) as similarity,
         ceil(count(*) over ()::numeric / @_limit)::bigint as total_pages
     from igdb.main_game as game
+    cross join user_platforms
     where @query::text <% game.search_names
+        and (
+            cardinality(user_platforms.platform_ids) = 0
+            or game.platform_ids && user_platforms.platform_ids
+        )
     order by similarity desc, game.name, game.id
     limit @_limit offset @_offset
 )

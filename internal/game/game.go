@@ -36,7 +36,13 @@ func (s *GameServer) Search(
 		return nil, connect.NewError(connect.CodeInvalidArgument, "query too short")
 	}
 
+	userID, err := auth.SubjectFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	games, err := s.query.SearchGame(ctx, gamequery.SearchGameParams{
+		UserID: userID,
 		Query:  strings.TrimSpace(req.GetQuery()),
 		Limit:  24,
 		Offset: 24 * (req.GetPage() - 1),
