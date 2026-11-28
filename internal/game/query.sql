@@ -11,13 +11,21 @@ with games as (
     limit @_limit offset @_offset
 )
 select game.id, game.name, game.cover_image_id, game.first_release_date,
-    coalesce(
-        jsonb_agg(jsonb_build_object('id', platform.id, 'name', platform.name, 'abbreviation', platform.abbreviation) order by platform.name, platform.id)
-            filter (where platform.id is not null),
-        '[]'::jsonb
-    )::jsonb as platforms,
+    (array_agg(coalesce(nullif(platform.abbreviation, ''), platform.name)) filter (where platform.id is not null))::text[] as platforms,
     game.total_pages
 from games as game
 left join igdb.platform as platform on platform.id = any(game.platform_ids)
 group by game.id, game.name, game.cover_image_id, game.first_release_date, game.similarity, game.total_pages
 order by game.similarity desc, game.name, game.id;
+
+-- name: ListPlatform :many
+select id, name, abbreviation, (user_platform.platform_id is not null)::boolean as added
+from igdb.platform
+left join game.user_platform on platform.id = user_platform.platform_id and user_platform.user_id = @user_id
+order by name;
+
+-- name: AddPlatform :exec
+insert into game.user_platform (user_id, platform_id) values (@user_id, @platform_id);
+
+-- name: DeletePlatform :exec
+delete from game.user_platform where user_id = @user_id and platform_id = @platform_id;

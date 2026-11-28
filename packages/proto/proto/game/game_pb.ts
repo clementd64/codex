@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+import type { EmptySchema } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file proto/game/game.proto.
  */
 export const file_proto_game_game: GenFile = /*@__PURE__*/
-  fileDesc("ChVwcm90by9nYW1lL2dhbWUucHJvdG8SCmNvZGV4LmdhbWUiLAoNU2VhcmNoUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIMCgRwYWdlGAIgASgFIlwKDlNlYXJjaFJlc3BvbnNlEicKB3Jlc3VsdHMYASADKAsyFi5jb2RleC5nYW1lLlNlYXJjaEdhbWUSDAoEcGFnZRgCIAEoBRITCgt0b3RhbF9wYWdlcxgDIAEoBSKoAQoKU2VhcmNoR2FtZRIKCgJpZBgBIAEoBRIMCgRuYW1lGAIgASgJEhIKBWNvdmVyGAMgASgJSACIAQESJwoJcGxhdGZvcm1zGAQgAygLMhQuY29kZXguZ2FtZS5QbGF0Zm9ybRIZCgxyZWxlYXNlX2RhdGUYBSABKAlIAYgBARINCgVhZGRlZBgGIAEoCEIICgZfY292ZXJCDwoNX3JlbGVhc2VfZGF0ZSI6CghQbGF0Zm9ybRIKCgJpZBgBIAEoAxIMCgRuYW1lGAIgASgJEhQKDGFiYnJldmlhdGlvbhgDIAEoCTJQCgtHYW1lU2VydmljZRJBCgZTZWFyY2gSGS5jb2RleC5nYW1lLlNlYXJjaFJlcXVlc3QaGi5jb2RleC5nYW1lLlNlYXJjaFJlc3BvbnNlIgBCmgEKDmNvbS5jb2RleC5nYW1lQglHYW1lUHJvdG9QAVo0Z2l0aHViLmNvbS9jbGVtZW50ZDY0L2NvZGV4L2ludGVybmFsL2dhbWUvcHJvdG87Z2FtZaICA0NHWKoCCkNvZGV4LkdhbWXKAgpDb2RleFxHYW1l4gIWQ29kZXhcR2FtZVxHUEJNZXRhZGF0YeoCC0NvZGV4OjpHYW1lYgZwcm90bzM");
+  fileDesc("ChVwcm90by9nYW1lL2dhbWUucHJvdG8SCmNvZGV4LmdhbWUiLAoNU2VhcmNoUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIMCgRwYWdlGAIgASgFIlwKDlNlYXJjaFJlc3BvbnNlEicKB3Jlc3VsdHMYASADKAsyFi5jb2RleC5nYW1lLlNlYXJjaEdhbWUSDAoEcGFnZRgCIAEoBRITCgt0b3RhbF9wYWdlcxgDIAEoBSKSAQoKU2VhcmNoR2FtZRIKCgJpZBgBIAEoBRIMCgRuYW1lGAIgASgJEhIKBWNvdmVyGAMgASgJSACIAQESEQoJcGxhdGZvcm1zGAQgAygJEhkKDHJlbGVhc2VfZGF0ZRgFIAEoCUgBiAEBEg0KBWFkZGVkGAYgASgIQggKBl9jb3ZlckIPCg1fcmVsZWFzZV9kYXRlIkAKFUxpc3RQbGF0Zm9ybXNSZXNwb25zZRInCglwbGF0Zm9ybXMYASADKAsyFC5jb2RleC5nYW1lLlBsYXRmb3JtIkkKCFBsYXRmb3JtEgoKAmlkGAEgASgDEgwKBG5hbWUYAiABKAkSFAoMYWJicmV2aWF0aW9uGAMgASgJEg0KBWFkZGVkGAQgASgIIikKEkFkZFBsYXRmb3JtUmVxdWVzdBITCgtwbGF0Zm9ybV9pZBgBIAEoAyIsChVEZWxldGVQbGF0Zm9ybVJlcXVlc3QSEwoLcGxhdGZvcm1faWQYASABKAMytgIKC0dhbWVTZXJ2aWNlEkEKBlNlYXJjaBIZLmNvZGV4LmdhbWUuU2VhcmNoUmVxdWVzdBoaLmNvZGV4LmdhbWUuU2VhcmNoUmVzcG9uc2UiABJMCg1MaXN0UGxhdGZvcm1zEhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5GiEuY29kZXguZ2FtZS5MaXN0UGxhdGZvcm1zUmVzcG9uc2UiABJHCgtBZGRQbGF0Zm9ybRIeLmNvZGV4LmdhbWUuQWRkUGxhdGZvcm1SZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5IgASTQoORGVsZXRlUGxhdGZvcm0SIS5jb2RleC5nYW1lLkRlbGV0ZVBsYXRmb3JtUmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eSIAQpoBCg5jb20uY29kZXguZ2FtZUIJR2FtZVByb3RvUAFaNGdpdGh1Yi5jb20vY2xlbWVudGQ2NC9jb2RleC9pbnRlcm5hbC9nYW1lL3Byb3RvO2dhbWWiAgNDR1iqAgpDb2RleC5HYW1lygIKQ29kZXhcR2FtZeICFkNvZGV4XEdhbWVcR1BCTWV0YWRhdGHqAgtDb2RleDo6R2FtZWIGcHJvdG8z", [file_google_protobuf_empty]);
 
 /**
  * @generated from message codex.game.SearchRequest
@@ -81,9 +83,9 @@ export type SearchGame = Message<"codex.game.SearchGame"> & {
   cover?: string | undefined;
 
   /**
-   * @generated from field: repeated codex.game.Platform platforms = 4;
+   * @generated from field: repeated string platforms = 4;
    */
-  platforms: Platform[];
+  platforms: string[];
 
   /**
    * @generated from field: optional string release_date = 5;
@@ -104,6 +106,23 @@ export const SearchGameSchema: GenMessage<SearchGame> = /*@__PURE__*/
   messageDesc(file_proto_game_game, 2);
 
 /**
+ * @generated from message codex.game.ListPlatformsResponse
+ */
+export type ListPlatformsResponse = Message<"codex.game.ListPlatformsResponse"> & {
+  /**
+   * @generated from field: repeated codex.game.Platform platforms = 1;
+   */
+  platforms: Platform[];
+};
+
+/**
+ * Describes the message codex.game.ListPlatformsResponse.
+ * Use `create(ListPlatformsResponseSchema)` to create a new message.
+ */
+export const ListPlatformsResponseSchema: GenMessage<ListPlatformsResponse> = /*@__PURE__*/
+  messageDesc(file_proto_game_game, 3);
+
+/**
  * @generated from message codex.game.Platform
  */
 export type Platform = Message<"codex.game.Platform"> & {
@@ -121,6 +140,11 @@ export type Platform = Message<"codex.game.Platform"> & {
    * @generated from field: string abbreviation = 3;
    */
   abbreviation: string;
+
+  /**
+   * @generated from field: bool added = 4;
+   */
+  added: boolean;
 };
 
 /**
@@ -128,7 +152,41 @@ export type Platform = Message<"codex.game.Platform"> & {
  * Use `create(PlatformSchema)` to create a new message.
  */
 export const PlatformSchema: GenMessage<Platform> = /*@__PURE__*/
-  messageDesc(file_proto_game_game, 3);
+  messageDesc(file_proto_game_game, 4);
+
+/**
+ * @generated from message codex.game.AddPlatformRequest
+ */
+export type AddPlatformRequest = Message<"codex.game.AddPlatformRequest"> & {
+  /**
+   * @generated from field: int64 platform_id = 1;
+   */
+  platformId: bigint;
+};
+
+/**
+ * Describes the message codex.game.AddPlatformRequest.
+ * Use `create(AddPlatformRequestSchema)` to create a new message.
+ */
+export const AddPlatformRequestSchema: GenMessage<AddPlatformRequest> = /*@__PURE__*/
+  messageDesc(file_proto_game_game, 5);
+
+/**
+ * @generated from message codex.game.DeletePlatformRequest
+ */
+export type DeletePlatformRequest = Message<"codex.game.DeletePlatformRequest"> & {
+  /**
+   * @generated from field: int64 platform_id = 1;
+   */
+  platformId: bigint;
+};
+
+/**
+ * Describes the message codex.game.DeletePlatformRequest.
+ * Use `create(DeletePlatformRequestSchema)` to create a new message.
+ */
+export const DeletePlatformRequestSchema: GenMessage<DeletePlatformRequest> = /*@__PURE__*/
+  messageDesc(file_proto_game_game, 6);
 
 /**
  * @generated from service codex.game.GameService
@@ -141,6 +199,30 @@ export const GameService: GenService<{
     methodKind: "unary";
     input: typeof SearchRequestSchema;
     output: typeof SearchResponseSchema;
+  },
+  /**
+   * @generated from rpc codex.game.GameService.ListPlatforms
+   */
+  listPlatforms: {
+    methodKind: "unary";
+    input: typeof EmptySchema;
+    output: typeof ListPlatformsResponseSchema;
+  },
+  /**
+   * @generated from rpc codex.game.GameService.AddPlatform
+   */
+  addPlatform: {
+    methodKind: "unary";
+    input: typeof AddPlatformRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * @generated from rpc codex.game.GameService.DeletePlatform
+   */
+  deletePlatform: {
+    methodKind: "unary";
+    input: typeof DeletePlatformRequestSchema;
+    output: typeof EmptySchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_proto_game_game, 0);

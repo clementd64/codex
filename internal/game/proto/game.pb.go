@@ -9,6 +9,7 @@ package game
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -138,7 +139,7 @@ type SearchGame struct {
 	Id            int32                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Cover         *string                `protobuf:"bytes,3,opt,name=cover,proto3,oneof" json:"cover,omitempty"`
-	Platforms     []*Platform            `protobuf:"bytes,4,rep,name=platforms,proto3" json:"platforms,omitempty"`
+	Platforms     []string               `protobuf:"bytes,4,rep,name=platforms,proto3" json:"platforms,omitempty"`
 	ReleaseDate   *string                `protobuf:"bytes,5,opt,name=release_date,json=releaseDate,proto3,oneof" json:"release_date,omitempty"`
 	Added         bool                   `protobuf:"varint,6,opt,name=added,proto3" json:"added,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -196,7 +197,7 @@ func (x *SearchGame) GetCover() string {
 	return ""
 }
 
-func (x *SearchGame) GetPlatforms() []*Platform {
+func (x *SearchGame) GetPlatforms() []string {
 	if x != nil {
 		return x.Platforms
 	}
@@ -217,18 +218,63 @@ func (x *SearchGame) GetAdded() bool {
 	return false
 }
 
+type ListPlatformsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Platforms     []*Platform            `protobuf:"bytes,1,rep,name=platforms,proto3" json:"platforms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListPlatformsResponse) Reset() {
+	*x = ListPlatformsResponse{}
+	mi := &file_proto_game_game_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListPlatformsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListPlatformsResponse) ProtoMessage() {}
+
+func (x *ListPlatformsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_game_game_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListPlatformsResponse.ProtoReflect.Descriptor instead.
+func (*ListPlatformsResponse) Descriptor() ([]byte, []int) {
+	return file_proto_game_game_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListPlatformsResponse) GetPlatforms() []*Platform {
+	if x != nil {
+		return x.Platforms
+	}
+	return nil
+}
+
 type Platform struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Abbreviation  string                 `protobuf:"bytes,3,opt,name=abbreviation,proto3" json:"abbreviation,omitempty"`
+	Added         bool                   `protobuf:"varint,4,opt,name=added,proto3" json:"added,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Platform) Reset() {
 	*x = Platform{}
-	mi := &file_proto_game_game_proto_msgTypes[3]
+	mi := &file_proto_game_game_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -240,7 +286,7 @@ func (x *Platform) String() string {
 func (*Platform) ProtoMessage() {}
 
 func (x *Platform) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_game_game_proto_msgTypes[3]
+	mi := &file_proto_game_game_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -253,7 +299,7 @@ func (x *Platform) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Platform.ProtoReflect.Descriptor instead.
 func (*Platform) Descriptor() ([]byte, []int) {
-	return file_proto_game_game_proto_rawDescGZIP(), []int{3}
+	return file_proto_game_game_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Platform) GetId() int64 {
@@ -277,12 +323,107 @@ func (x *Platform) GetAbbreviation() string {
 	return ""
 }
 
+func (x *Platform) GetAdded() bool {
+	if x != nil {
+		return x.Added
+	}
+	return false
+}
+
+type AddPlatformRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlatformId    int64                  `protobuf:"varint,1,opt,name=platform_id,json=platformId,proto3" json:"platform_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AddPlatformRequest) Reset() {
+	*x = AddPlatformRequest{}
+	mi := &file_proto_game_game_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AddPlatformRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AddPlatformRequest) ProtoMessage() {}
+
+func (x *AddPlatformRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_game_game_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AddPlatformRequest.ProtoReflect.Descriptor instead.
+func (*AddPlatformRequest) Descriptor() ([]byte, []int) {
+	return file_proto_game_game_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *AddPlatformRequest) GetPlatformId() int64 {
+	if x != nil {
+		return x.PlatformId
+	}
+	return 0
+}
+
+type DeletePlatformRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PlatformId    int64                  `protobuf:"varint,1,opt,name=platform_id,json=platformId,proto3" json:"platform_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeletePlatformRequest) Reset() {
+	*x = DeletePlatformRequest{}
+	mi := &file_proto_game_game_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeletePlatformRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeletePlatformRequest) ProtoMessage() {}
+
+func (x *DeletePlatformRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_game_game_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeletePlatformRequest.ProtoReflect.Descriptor instead.
+func (*DeletePlatformRequest) Descriptor() ([]byte, []int) {
+	return file_proto_game_game_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *DeletePlatformRequest) GetPlatformId() int64 {
+	if x != nil {
+		return x.PlatformId
+	}
+	return 0
+}
+
 var File_proto_game_game_proto protoreflect.FileDescriptor
 
 const file_proto_game_game_proto_rawDesc = "" +
 	"\n" +
 	"\x15proto/game/game.proto\x12\n" +
-	"codex.game\"9\n" +
+	"codex.game\x1a\x1bgoogle/protobuf/empty.proto\"9\n" +
 	"\rSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\"w\n" +
@@ -290,23 +431,35 @@ const file_proto_game_game_proto_rawDesc = "" +
 	"\aresults\x18\x01 \x03(\v2\x16.codex.game.SearchGameR\aresults\x12\x12\n" +
 	"\x04page\x18\x02 \x01(\x05R\x04page\x12\x1f\n" +
 	"\vtotal_pages\x18\x03 \x01(\x05R\n" +
-	"totalPages\"\xd8\x01\n" +
+	"totalPages\"\xc2\x01\n" +
 	"\n" +
 	"SearchGame\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x19\n" +
-	"\x05cover\x18\x03 \x01(\tH\x00R\x05cover\x88\x01\x01\x122\n" +
-	"\tplatforms\x18\x04 \x03(\v2\x14.codex.game.PlatformR\tplatforms\x12&\n" +
+	"\x05cover\x18\x03 \x01(\tH\x00R\x05cover\x88\x01\x01\x12\x1c\n" +
+	"\tplatforms\x18\x04 \x03(\tR\tplatforms\x12&\n" +
 	"\frelease_date\x18\x05 \x01(\tH\x01R\vreleaseDate\x88\x01\x01\x12\x14\n" +
 	"\x05added\x18\x06 \x01(\bR\x05addedB\b\n" +
 	"\x06_coverB\x0f\n" +
-	"\r_release_date\"R\n" +
+	"\r_release_date\"K\n" +
+	"\x15ListPlatformsResponse\x122\n" +
+	"\tplatforms\x18\x01 \x03(\v2\x14.codex.game.PlatformR\tplatforms\"h\n" +
 	"\bPlatform\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\"\n" +
-	"\fabbreviation\x18\x03 \x01(\tR\fabbreviation2P\n" +
+	"\fabbreviation\x18\x03 \x01(\tR\fabbreviation\x12\x14\n" +
+	"\x05added\x18\x04 \x01(\bR\x05added\"5\n" +
+	"\x12AddPlatformRequest\x12\x1f\n" +
+	"\vplatform_id\x18\x01 \x01(\x03R\n" +
+	"platformId\"8\n" +
+	"\x15DeletePlatformRequest\x12\x1f\n" +
+	"\vplatform_id\x18\x01 \x01(\x03R\n" +
+	"platformId2\xb6\x02\n" +
 	"\vGameService\x12A\n" +
-	"\x06Search\x12\x19.codex.game.SearchRequest\x1a\x1a.codex.game.SearchResponse\"\x00B\x9a\x01\n" +
+	"\x06Search\x12\x19.codex.game.SearchRequest\x1a\x1a.codex.game.SearchResponse\"\x00\x12L\n" +
+	"\rListPlatforms\x12\x16.google.protobuf.Empty\x1a!.codex.game.ListPlatformsResponse\"\x00\x12G\n" +
+	"\vAddPlatform\x12\x1e.codex.game.AddPlatformRequest\x1a\x16.google.protobuf.Empty\"\x00\x12M\n" +
+	"\x0eDeletePlatform\x12!.codex.game.DeletePlatformRequest\x1a\x16.google.protobuf.Empty\"\x00B\x9a\x01\n" +
 	"\x0ecom.codex.gameB\tGameProtoP\x01Z4github.com/clementd64/codex/internal/game/proto;game\xa2\x02\x03CGX\xaa\x02\n" +
 	"Codex.Game\xca\x02\n" +
 	"Codex\\Game\xe2\x02\x16Codex\\Game\\GPBMetadata\xea\x02\vCodex::Gameb\x06proto3"
@@ -323,20 +476,30 @@ func file_proto_game_game_proto_rawDescGZIP() []byte {
 	return file_proto_game_game_proto_rawDescData
 }
 
-var file_proto_game_game_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_proto_game_game_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_proto_game_game_proto_goTypes = []any{
-	(*SearchRequest)(nil),  // 0: codex.game.SearchRequest
-	(*SearchResponse)(nil), // 1: codex.game.SearchResponse
-	(*SearchGame)(nil),     // 2: codex.game.SearchGame
-	(*Platform)(nil),       // 3: codex.game.Platform
+	(*SearchRequest)(nil),         // 0: codex.game.SearchRequest
+	(*SearchResponse)(nil),        // 1: codex.game.SearchResponse
+	(*SearchGame)(nil),            // 2: codex.game.SearchGame
+	(*ListPlatformsResponse)(nil), // 3: codex.game.ListPlatformsResponse
+	(*Platform)(nil),              // 4: codex.game.Platform
+	(*AddPlatformRequest)(nil),    // 5: codex.game.AddPlatformRequest
+	(*DeletePlatformRequest)(nil), // 6: codex.game.DeletePlatformRequest
+	(*emptypb.Empty)(nil),         // 7: google.protobuf.Empty
 }
 var file_proto_game_game_proto_depIdxs = []int32{
 	2, // 0: codex.game.SearchResponse.results:type_name -> codex.game.SearchGame
-	3, // 1: codex.game.SearchGame.platforms:type_name -> codex.game.Platform
+	4, // 1: codex.game.ListPlatformsResponse.platforms:type_name -> codex.game.Platform
 	0, // 2: codex.game.GameService.Search:input_type -> codex.game.SearchRequest
-	1, // 3: codex.game.GameService.Search:output_type -> codex.game.SearchResponse
-	3, // [3:4] is the sub-list for method output_type
-	2, // [2:3] is the sub-list for method input_type
+	7, // 3: codex.game.GameService.ListPlatforms:input_type -> google.protobuf.Empty
+	5, // 4: codex.game.GameService.AddPlatform:input_type -> codex.game.AddPlatformRequest
+	6, // 5: codex.game.GameService.DeletePlatform:input_type -> codex.game.DeletePlatformRequest
+	1, // 6: codex.game.GameService.Search:output_type -> codex.game.SearchResponse
+	3, // 7: codex.game.GameService.ListPlatforms:output_type -> codex.game.ListPlatformsResponse
+	7, // 8: codex.game.GameService.AddPlatform:output_type -> google.protobuf.Empty
+	7, // 9: codex.game.GameService.DeletePlatform:output_type -> google.protobuf.Empty
+	6, // [6:10] is the sub-list for method output_type
+	2, // [2:6] is the sub-list for method input_type
 	2, // [2:2] is the sub-list for extension type_name
 	2, // [2:2] is the sub-list for extension extendee
 	0, // [0:2] is the sub-list for field type_name
@@ -354,7 +517,7 @@ func file_proto_game_game_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_game_game_proto_rawDesc), len(file_proto_game_game_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -109,3 +109,12 @@ where type not in (
     'Delisted',
     'Offline'
 ));
+
+create schema game;
+
+create table game.user_platform (
+    user_id uuid not null references auth.user(id),
+    platform_id bigint not null references igdb.platform(id),
+    created_at timestamptz not null default now(),
+    primary key (user_id, platform_id)
+);

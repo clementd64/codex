@@ -65,9 +65,7 @@ export function Search() {
               {game.platforms.length > 0 ? (
                 <div class="flex flex-wrap gap-2">
                   {game.platforms.length > 0
-                    ? game.platforms.map((v) => (
-                        <div class="badge badge-sm">{v.abbreviation || v.name}</div>
-                      ))
+                    ? game.platforms.map((v) => <div class="badge badge-sm">{v}</div>)
                     : null}
                 </div>
               ) : null}

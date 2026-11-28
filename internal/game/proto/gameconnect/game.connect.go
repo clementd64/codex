@@ -8,6 +8,7 @@ import (
 	connect "connectrpc.com/connect/v2"
 	context "context"
 	proto "github.com/clementd64/codex/internal/game/proto"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	sync "sync"
 )
 
@@ -26,6 +27,12 @@ const (
 const (
 	// GameServiceSearchProcedure is the procedure name of the GameService's Search RPC.
 	GameServiceSearchProcedure = "/codex.game.GameService/Search"
+	// GameServiceListPlatformsProcedure is the procedure name of the GameService's ListPlatforms RPC.
+	GameServiceListPlatformsProcedure = "/codex.game.GameService/ListPlatforms"
+	// GameServiceAddPlatformProcedure is the procedure name of the GameService's AddPlatform RPC.
+	GameServiceAddPlatformProcedure = "/codex.game.GameService/AddPlatform"
+	// GameServiceDeletePlatformProcedure is the procedure name of the GameService's DeletePlatform RPC.
+	GameServiceDeletePlatformProcedure = "/codex.game.GameService/DeletePlatform"
 )
 
 var (
@@ -36,11 +43,35 @@ var (
 			Procedure:  GameServiceSearchProcedure,
 		}
 	})
+	gameServiceListPlatformsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     proto.File_proto_game_game_proto.Services().ByName("GameService").Methods().ByName("ListPlatforms"),
+			Procedure:  GameServiceListPlatformsProcedure,
+		}
+	})
+	gameServiceAddPlatformSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     proto.File_proto_game_game_proto.Services().ByName("GameService").Methods().ByName("AddPlatform"),
+			Procedure:  GameServiceAddPlatformProcedure,
+		}
+	})
+	gameServiceDeletePlatformSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     proto.File_proto_game_game_proto.Services().ByName("GameService").Methods().ByName("DeletePlatform"),
+			Procedure:  GameServiceDeletePlatformProcedure,
+		}
+	})
 )
 
 // GameServiceClient is a client for the codex.game.GameService service.
 type GameServiceClient interface {
 	Search(context.Context, *proto.SearchRequest) (*proto.SearchResponse, error)
+	ListPlatforms(context.Context, *emptypb.Empty) (*proto.ListPlatformsResponse, error)
+	AddPlatform(context.Context, *proto.AddPlatformRequest) (*emptypb.Empty, error)
+	DeletePlatform(context.Context, *proto.DeletePlatformRequest) (*emptypb.Empty, error)
 }
 
 // NewGameServiceClient constructs a client for the codex.game.GameService service. Multiple service
@@ -52,6 +83,9 @@ func NewGameServiceClient(client *connect.Client) GameServiceClient {
 // GameServiceHandler is an implementation of the codex.game.GameService service.
 type GameServiceHandler interface {
 	Search(context.Context, *proto.SearchRequest) (*proto.SearchResponse, error)
+	ListPlatforms(context.Context, *emptypb.Empty) (*proto.ListPlatformsResponse, error)
+	AddPlatform(context.Context, *proto.AddPlatformRequest) (*emptypb.Empty, error)
+	DeletePlatform(context.Context, *proto.DeletePlatformRequest) (*emptypb.Empty, error)
 }
 
 // RegisterGameServiceHandler registers svc as the codex.game.GameService implementation on server.
@@ -59,6 +93,9 @@ func RegisterGameServiceHandler(server *connect.Server, svc GameServiceHandler) 
 	adapter := gameServiceHandler{svc: svc}
 	server.Register(
 		connect.Method{Spec: gameServiceSearchSpec(), Handler: adapter.search},
+		connect.Method{Spec: gameServiceListPlatformsSpec(), Handler: adapter.listPlatforms},
+		connect.Method{Spec: gameServiceAddPlatformSpec(), Handler: adapter.addPlatform},
+		connect.Method{Spec: gameServiceDeletePlatformSpec(), Handler: adapter.deletePlatform},
 	)
 }
 
@@ -67,6 +104,18 @@ type UnimplementedGameServiceHandler struct{}
 
 func (UnimplementedGameServiceHandler) Search(context.Context, *proto.SearchRequest) (*proto.SearchResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "codex.game.GameService.Search is not implemented")
+}
+
+func (UnimplementedGameServiceHandler) ListPlatforms(context.Context, *emptypb.Empty) (*proto.ListPlatformsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "codex.game.GameService.ListPlatforms is not implemented")
+}
+
+func (UnimplementedGameServiceHandler) AddPlatform(context.Context, *proto.AddPlatformRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "codex.game.GameService.AddPlatform is not implemented")
+}
+
+func (UnimplementedGameServiceHandler) DeletePlatform(context.Context, *proto.DeletePlatformRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "codex.game.GameService.DeletePlatform is not implemented")
 }
 
 type gameServiceClient struct {
@@ -81,6 +130,30 @@ func (c *gameServiceClient) Search(ctx context.Context, req *proto.SearchRequest
 	return &res, nil
 }
 
+func (c *gameServiceClient) ListPlatforms(ctx context.Context, req *emptypb.Empty) (*proto.ListPlatformsResponse, error) {
+	var res proto.ListPlatformsResponse
+	if err := c.client.CallUnary(ctx, gameServiceListPlatformsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *gameServiceClient) AddPlatform(ctx context.Context, req *proto.AddPlatformRequest) (*emptypb.Empty, error) {
+	var res emptypb.Empty
+	if err := c.client.CallUnary(ctx, gameServiceAddPlatformSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *gameServiceClient) DeletePlatform(ctx context.Context, req *proto.DeletePlatformRequest) (*emptypb.Empty, error) {
+	var res emptypb.Empty
+	if err := c.client.CallUnary(ctx, gameServiceDeletePlatformSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
 type gameServiceHandler struct{ svc GameServiceHandler }
 
 func (h gameServiceHandler) search(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
@@ -89,6 +162,42 @@ func (h gameServiceHandler) search(ctx context.Context, _ connect.Spec, stream c
 		return err
 	}
 	res, err := h.svc.Search(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h gameServiceHandler) listPlatforms(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req emptypb.Empty
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListPlatforms(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h gameServiceHandler) addPlatform(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req proto.AddPlatformRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.AddPlatform(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h gameServiceHandler) deletePlatform(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req proto.DeletePlatformRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DeletePlatform(ctx, &req)
 	if err != nil {
 		return err
 	}

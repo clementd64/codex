@@ -3,6 +3,7 @@ import { clearRefreshToken } from "design-system/lib/auth";
 import { useAuth } from "design-system/lib/hook";
 import { useCallback } from "preact/hooks";
 import { Settings as TVShowSettings } from "tvshow/components/settings";
+import { Settings as GameSettings } from "game/components/settings";
 
 export function User() {
   const [, setCredentials] = useAuth();
@@ -18,6 +19,11 @@ export function User() {
       <fieldset class="fieldset border-base-content/40 rounded-box border p-4">
         <legend class="fieldset-legend">TV Show</legend>
         <TVShowSettings />
+      </fieldset>
+
+      <fieldset class="fieldset border-base-content/40 rounded-box border p-4">
+        <legend class="fieldset-legend">Game</legend>
+        <GameSettings />
       </fieldset>
 
       <div class="h-4"></div>

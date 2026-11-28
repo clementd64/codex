@@ -2,16 +2,17 @@ package game
 
 import (
 	"context"
-	"encoding/json"
 	"log/slog"
 	"strings"
 	"time"
 
 	"connectrpc.com/connect/v2"
 	"github.com/clementd64/codex/internal/app"
+	"github.com/clementd64/codex/internal/auth"
 	gamepb "github.com/clementd64/codex/internal/game/proto"
 	"github.com/clementd64/codex/internal/game/proto/gameconnect"
 	gamequery "github.com/clementd64/codex/internal/game/query"
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
 type GameServer struct {
@@ -57,11 +58,6 @@ func (s *GameServer) Search(
 		Results:    make([]*gamepb.SearchGame, len(games)),
 	}
 	for i, game := range games {
-		var platforms []*gamepb.Platform
-		if err := json.Unmarshal(game.Platforms, &platforms); err != nil {
-			return nil, connect.NewError(connect.CodeInternal, err.Error())
-		}
-
 		var releaseDate *string
 		if game.FirstReleaseDate.Valid {
 			date := game.FirstReleaseDate.Time.UTC().Format(time.DateOnly)
@@ -79,13 +75,88 @@ func (s *GameServer) Search(
 			Id:          int32(game.ID),
 			Name:        game.Name,
 			Cover:       cover,
-			Platforms:   platforms,
+			Platforms:   game.Platforms,
 			ReleaseDate: releaseDate,
 			Added:       false,
 		}
 	}
 
 	return res, nil
+}
+
+func (s *GameServer) ListPlatforms(
+	ctx context.Context,
+	req *emptypb.Empty,
+) (*gamepb.ListPlatformsResponse, error) {
+	userID, err := auth.SubjectFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	platforms, err := s.query.ListPlatform(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	res := &gamepb.ListPlatformsResponse{
+		Platforms: make([]*gamepb.Platform, len(platforms)),
+	}
+	for i, platform := range platforms {
+		res.Platforms[i] = &gamepb.Platform{
+			Id:           platform.ID,
+			Name:         platform.Name,
+			Abbreviation: platform.Abbreviation,
+			Added:        platform.Added,
+		}
+	}
+
+	return res, nil
+}
+
+func (s *GameServer) AddPlatform(
+
+	ctx context.Context,
+	req *gamepb.AddPlatformRequest,
+) (*emptypb.Empty, error) {
+	if req.GetPlatformId() <= 0 {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "positive platform ID required")
+	}
+
+	userID, err := auth.SubjectFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.query.AddPlatform(ctx, gamequery.AddPlatformParams{UserID: userID, PlatformID: req.GetPlatformId()}); err != nil {
+		slog.ErrorContext(ctx, "Adding platform failed", "error", err)
+		return nil, connect.NewError(connect.CodeInternal, "could not add platform")
+	}
+
+	return &emptypb.Empty{}, nil
+}
+
+func (s *GameServer) DeletePlatform(
+	ctx context.Context,
+	req *gamepb.DeletePlatformRequest,
+) (*emptypb.Empty, error) {
+	if req.GetPlatformId() <= 0 {
+		return nil, connect.NewError(connect.CodeInvalidArgument, "positive platform ID required")
+	}
+
+	userID, err := auth.SubjectFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := s.query.DeletePlatform(ctx, gamequery.DeletePlatformParams{
+		UserID:     userID,
+		PlatformID: req.GetPlatformId(),
+	}); err != nil {
+		slog.ErrorContext(ctx, "Delete platform failed", "error", err)
+		return nil, connect.NewError(connect.CodeInternal, "could not delete platform")
+	}
+
+	return &emptypb.Empty{}, nil
 }
 
 func Register(server *connect.Server, application *app.App) *GameServer {

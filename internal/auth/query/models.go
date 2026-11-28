@@ -19,6 +19,12 @@ type AuthUser struct {
 	LastLoggedAt time.Time
 }
 
+type GameUserPlatform struct {
+	UserID     uuid.UUID
+	PlatformID int64
+	CreatedAt  time.Time
+}
+
 type IgdbCompany struct {
 	ID        int64
 	UpdatedAt time.Time
