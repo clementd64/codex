@@ -33,7 +33,7 @@ export function Select({ required, completion, onSelect }: Props) {
         onInput={(e) => setInput((e.target as HTMLInputElement).value)}
       />
       {selection.length > 0 ? (
-        <ul class="dropdown-content menu block bg-base-200 rounded-box w-full p-2 shadow-sm max-h-[50dvh] overflow-y-auto">
+        <ul class="dropdown-content menu flex-nowrap bg-base-200 rounded-box w-full p-2 shadow-sm max-h-[50dvh] overflow-y-auto">
           {selection.map((v) => (
             <li key={v}>
               <span onClick={() => onSelect(v)}>{v}</span>
