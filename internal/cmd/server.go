@@ -5,8 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"path"
@@ -41,9 +43,26 @@ func server(ctx context.Context, application *app.App) error {
 		ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelError),
 	}
 
+	network := "tcp"
+	if strings.HasPrefix(srv.Addr, "/") {
+		network = "unix"
+	}
+	listener, err := net.Listen(network, srv.Addr)
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+
+	if err := SdNotify("READY=1"); err != nil {
+		return fmt.Errorf("notify systemd readiness: %w", err)
+	}
+
 	go func() {
 		<-ctx.Done()
 		slog.InfoContext(ctx, "Shutting down server")
+		if err := SdNotify("STOPPING=1"); err != nil {
+			slog.Warn("Failed to notify systemd shutdown", "error", err)
+		}
 		shutdownCtx, shutdownCancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer shutdownCancel()
 		if err := srv.Shutdown(shutdownCtx); err != nil {
@@ -53,7 +72,7 @@ func server(ctx context.Context, application *app.App) error {
 	}()
 
 	slog.InfoContext(ctx, "Starting server", "addr", application.ListenAddr)
-	err := srv.ListenAndServe()
+	err = srv.Serve(listener)
 	if errors.Is(err, http.ErrServerClosed) {
 		return nil
 	}
